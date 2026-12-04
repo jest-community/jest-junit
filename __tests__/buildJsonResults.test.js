@@ -48,6 +48,21 @@ describe('buildJsonResults', () => {
     expect(jsonResults.testsuites[1].testsuite[0]._attr.name).toBe('foo');
   });
 
+  it('should preserve literal dollar signs in template values', () => {
+    const report = structuredClone(require('../__mocks__/no-failing-tests.json'));
+    const test = report.testResults[0].testResults[0];
+    test.ancestorTitles = ['suite $$'];
+    test.title = "replace $& before $` after $'";
+    jsonResults = buildJsonResults(report, '/', {
+      ...constants.DEFAULT_OPTIONS,
+      titleTemplate: '[{classname}] {title}!'
+    });
+
+    const suite = jsonResults.testsuites[1].testsuite;
+    expect(suite[0]._attr.name).toBe('suite $$');
+    expect(suite[2].testcase[0]._attr.name).toBe("[suite $$] replace $& before $` after $'!");
+  });
+
   it('should return the proper filename when suiteNameTemplate is "{filename}"', () => {
     const noFailingTestsReport = require('../__mocks__/no-failing-tests.json');
     jsonResults = buildJsonResults(noFailingTestsReport, '/',
