@@ -22,7 +22,7 @@ const replaceVars = function (strOrFunc, variables) {
   if (typeof strOrFunc === 'string') {
     let str = strOrFunc;
     Object.keys(variables).forEach((varName) => {
-      str = str.replace(toTemplateTag(varName), variables[varName]);
+      str = str.replace(toTemplateTag(varName), () => variables[varName]);
     });
     return str;
   } else {
