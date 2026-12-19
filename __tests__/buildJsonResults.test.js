@@ -41,6 +41,25 @@ describe('buildJsonResults', () => {
     expect(jsonResults.testsuites[0]._attr.tests).toBe(1);
   });
 
+  it('should count todo tests as skipped alongside pending tests', () => {
+    const report = require('../__mocks__/no-failing-tests.json');
+    const suite = report.testResults[0];
+    const test = suite.testResults[0];
+    const results = {
+      ...suite,
+      numPendingTests: 1,
+      numTodoTests: 1,
+      testResults: [test, { ...test, status: 'pending' }, { ...test, status: 'todo' }]
+    };
+
+    jsonResults = buildJsonResults({ ...report, testResults: [results] }, '/', constants.DEFAULT_OPTIONS);
+
+    const output = jsonResults.testsuites[1].testsuite;
+    expect(jsonResults.testsuites[0]._attr.tests).toBe(3);
+    expect(output[0]._attr).toMatchObject({ tests: 3, skipped: 2 });
+    expect(output[3].testcase).toContainEqual({ skipped: {} });
+  });
+
   it('should return the proper name from ancestorTitles when usePathForSuiteName is "false"', () => {
     const noFailingTestsReport = require('../__mocks__/no-failing-tests.json');
     jsonResults = buildJsonResults(noFailingTestsReport, '/', constants.DEFAULT_OPTIONS);

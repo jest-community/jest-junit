@@ -96,7 +96,7 @@ const generateTestCase = function(junitOptions, suiteOptions, tc, filepath, file
 
   // Write out a <skipped> tag if test is skipped
   // Nested underneath <testcase> tag
-  if (tc.status === 'pending') {
+  if (tc.status === 'pending' || tc.status === 'todo') {
     testCase.testcase.push({
       skipped: {}
     });
@@ -216,7 +216,8 @@ module.exports = function (report, appDirectory, options, rootDir = null) {
     suiteNameVariables[constants.DISPLAY_NAME_VAR] = displayName;
 
     // Add <testsuite /> properties
-    const suiteNumTests = suite.numFailingTests + suite.numPassingTests + suite.numPendingTests;
+    const suiteSkipped = suite.numPendingTests + (suite.numTodoTests || 0);
+    const suiteNumTests = suite.numFailingTests + suite.numPassingTests + suiteSkipped;
     const suiteExecutionTime = executionTime(suite.perfStats.start, suite.perfStats.end);
 
     const suiteErrors = noResults ? 1 : 0;
@@ -226,7 +227,7 @@ module.exports = function (report, appDirectory, options, rootDir = null) {
           name: replaceVars(suiteOptions.suiteNameTemplate, suiteNameVariables),
           errors: suiteErrors,
           failures: suite.numFailingTests,
-          skipped: suite.numPendingTests,
+          skipped: suiteSkipped,
           timestamp: (new Date(suite.perfStats.start)).toISOString().slice(0, -5),
           time: suiteExecutionTime,
           tests: suiteNumTests
